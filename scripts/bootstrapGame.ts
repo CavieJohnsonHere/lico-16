@@ -22,19 +22,6 @@ export default async function bootstrapGame({
     overlay.remove();
   }
 
-  document.removeEventListener(
-    "click",
-    handleClick as EventListenerOrEventListenerObject,
-  );
-  document.removeEventListener("keydown", handleKeyDown);
-  document.removeEventListener("keyup", handleKeyUp);
-  document.addEventListener("keydown", handleKeyDown);
-  document.addEventListener("keyup", handleKeyUp);
-  document.addEventListener(
-    "click",
-    handleClick as EventListenerOrEventListenerObject,
-  );
-
   let rawFiles = document.querySelector("input")?.files;
 
   if (!rawFiles) {
@@ -50,7 +37,9 @@ export default async function bootstrapGame({
   const luaFiles = files.filter((file) => file.name.endsWith(".lua"));
 
   if (!jsonFiles[0] && ensureSelectedFile) {
-    document.body.innerHTML += `<div id="no-cartridge-warning">
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `<div id="no-cartridge-warning">
       <h1>
   No cartridge loaded!
   <svg
@@ -98,7 +87,8 @@ export default async function bootstrapGame({
       </div>
     </div>
     
-    <div id="no-cartridge-warning-bg"></div>`;
+    <div id="no-cartridge-warning-bg"></div>`,
+    );
 
     document.querySelector("#nogame")?.addEventListener("click", () => {
       document.body.querySelector("div#no-cartridge-warning")?.remove();
@@ -141,6 +131,19 @@ export default async function bootstrapGame({
 
     return;
   }
+
+  document.removeEventListener(
+    "click",
+    handleClick as EventListenerOrEventListenerObject,
+  );
+  document.removeEventListener("keydown", handleKeyDown);
+  document.removeEventListener("keyup", handleKeyUp);
+  document.addEventListener("keydown", handleKeyDown);
+  document.addEventListener("keyup", handleKeyUp);
+  document.addEventListener(
+    "click",
+    handleClick as EventListenerOrEventListenerObject,
+  );
 
   let code = "";
 
