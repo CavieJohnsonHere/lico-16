@@ -1,11 +1,11 @@
 import { type Pixel } from "./pixel";
-import ctx from "./canvas";
+import { ctx } from "./canvas";
 import { SCALE } from "./setupCanvas";
 import { done } from "./error";
 
 export default function writePixel(pixel: Pixel) {
   if (pixel.a) return;
-  
+
   const result = ctx();
   if (result.isErrored) return result;
   const context = result.content as CanvasRenderingContext2D;
@@ -15,5 +15,5 @@ export default function writePixel(pixel: Pixel) {
   // Draw a 1x1 rectangle at the pixel's coordinates
   context.fillRect(pixel.x * SCALE, pixel.y * SCALE, SCALE, SCALE);
 
-  return done()
+  return done();
 }

@@ -1,4 +1,4 @@
-import ctx from "./canvas";
+import { ctx } from "./canvas";
 import { HEIGHT, SCALE, WIDTH } from "./setupCanvas";
 
 export default function fillCanvas(r: number, g: number, b: number) {

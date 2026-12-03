@@ -6,7 +6,7 @@ export function setCanvas(canvas: HTMLCanvasElement) {
   canvasElement = canvas;
 }
 
-export default function ctx() {
+export function ctx() {
   if (!canvasElement) return panic("canvas is null");
   const ctx = canvasElement.getContext("2d");
   if (!ctx)
