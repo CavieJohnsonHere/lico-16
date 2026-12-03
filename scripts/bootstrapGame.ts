@@ -51,28 +51,40 @@ export default async function bootstrapGame({
 
   if (!jsonFiles[0] && ensureSelectedFile) {
     document.body.innerHTML += `<div id="no-cartridge-warning">
-      <h1>No cartridge loaded!
-        <div class="cart-logo">
-          <span></span>
-          <div></div>
-          <div></div>
-          <span></span>
+      <h1>
+  No cartridge loaded!
+  <svg
+    class="cart-logo"
+    viewBox="0 0 24 24"
+    width="24"
+    height="24"
+    overflow="visible"
+    role="img"
+    aria-label="Cartridge"
+  >
+    <defs>
+      <path
+        id="cart-solid"
+        d="
+          M6 0H12V6H6Z
+          M12 0H18V6H12Z
+          M0 12H24V18H0Z
+          M0 18H18V24H0Z
+        "
+      />
 
-          <div style="background-color: #fffa"></div>
-          <div style="background-color: #fffa"></div>
-          <div style="background-color: #fffa"></div>
-          <div style="background-color: #fffa"></div>
+      <path
+        id="cart-fade"
+        d="M0 6H24V12H0Z"
+      />
+    </defs>
 
-          <div></div>
-          <div></div>
-          <div></div>
-          <div></div>
-
-          <div></div>
-          <div></div>
-          <div></div>
-          <span></span>
-        </div>
+    <g class="cart-logo-ping">
+      <use href="#cart-fade" fill="currentColor" opacity=".667" />
+      <use href="#cart-solid" fill="currentColor" />
+    </g>
+  </svg>
+</h1>
       </h1>
       <div id="nogame-container">
         <div class="pop-button" id="nogame">
