@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <title>lico 16 player</title>
@@ -59,22 +59,24 @@
         cursor: pointer;
       }
 
-      #overlay > div {
-        width: 30px;
-        height: 42px;
-        scale: 1.2;
-
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        animation: play-button-rotate 7s step-end infinite;
+      .pb {
+        color: hsl(var(--def-hue), 25%, 75%);
       }
 
-      #overlay > div:hover > div {
-        box-shadow: 0 0 10px hsl(var(--def-hue), 25%, 75%, 0.3), 0 0 20px hsl(var(--def-hue), 25%, 75%, 0.3), 0 0 30px hsl(var(--def-hue), 25%, 75%, 0.3),
-          0 0 40px hsl(var(--def-hue), 25%, 75%, 0.3);
+      .pb-btn {
+        animation: pb-bob 7s step-end infinite;
       }
 
-      @keyframes play-button-rotate {
+      .pb-glow {
+        opacity: 0;
+        transition: opacity 200ms;
+      }
+
+      .pb-btn:hover .pb-glow {
+        opacity: 1;
+      }
+
+      @keyframes pb-bob {
         from {
           transform: translateY(0);
         }
@@ -99,21 +101,6 @@
         86% {
           transform: translateY(-6px);
         }
-      }
-
-      #overlay > div > div {
-        width: 100%;
-        height: 100%;
-
-        background-color: hsl(var(--def-hue), 25%, 75%);
-        transition: box-shadow 250ms;
-      }
-
-      #overlay > div > span {
-        width: 100%;
-        height: 100%;
-
-        background-color: transparent;
       }
 
       h1 {
@@ -356,61 +343,57 @@
       <div></div>
     </div>
     <div id="overlay">
-      <div>
-        <div></div>
-        <span></span>
-        <span></span>
-        <span></span>
-        <span></span>
+      <svg
+        class="pb"
+        viewBox="0 -12 30 66"
+        width="36"
+        overflow="visible"
+        role="img"
+        aria-label="Play"
+      >
+        <defs>
+          <path
+            id="pb-shape"
+            d="M0 0H6V4.667H12V9.333H18V14H24V18.667H30V23.333H24V28H18V32.667H12V37.333H6V42H0Z"
+          />
 
-        <div></div>
-        <div></div>
-        <span></span>
-        <span></span>
-        <span></span>
+          <filter
+            id="pb-glow"
+            filterUnits="userSpaceOnUse"
+            x="-80"
+            y="-80"
+            width="190"
+            height="200"
+          >
+            <feFlood flood-color="currentColor" flood-opacity=".3" result="c" />
+            <feGaussianBlur in="SourceAlpha" stdDeviation="5" />
+            <feComposite in="c" operator="in" result="g1" />
+            <feGaussianBlur in="SourceAlpha" stdDeviation="10" />
+            <feComposite in="c" operator="in" result="g2" />
+            <feGaussianBlur in="SourceAlpha" stdDeviation="15" />
+            <feComposite in="c" operator="in" result="g3" />
+            <feGaussianBlur in="SourceAlpha" stdDeviation="20" />
+            <feComposite in="c" operator="in" result="g4" />
+            <feMerge>
+              <feMergeNode in="g4" />
+              <feMergeNode in="g3" />
+              <feMergeNode in="g2" />
+              <feMergeNode in="g1" />
+            </feMerge>
+          </filter>
+        </defs>
 
-        <div></div>
-        <div></div>
-        <div></div>
-        <span></span>
-        <span></span>
-
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <span></span>
-
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-
-        <div></div>
-        <div></div>
-        <div></div>
-        <div></div>
-        <span></span>
-
-        <div></div>
-        <div></div>
-        <div></div>
-        <span></span>
-        <span></span>
-
-        <div></div>
-        <div></div>
-        <span></span>
-        <span></span>
-        <span></span>
-
-        <div></div>
-        <span></span>
-        <span></span>
-        <span></span>
-        <span></span>
-      </div>
+        <g class="pb-btn">
+          <rect width="30" height="30" fill="transparent" />
+          <use
+            href="#pb-shape"
+            class="pb-glow"
+            fill="currentColor"
+            filter="url(#pb-glow)"
+          />
+          <use href="#pb-shape" fill="currentColor" />
+        </g>
+      </svg>
     </div>
     <div id="outline">
       <div id="inline"></div>
