@@ -24,7 +24,7 @@ export default async function bootstrapGame({
 
   document.removeEventListener(
     "click",
-    handleClick as EventListenerOrEventListenerObject
+    handleClick as EventListenerOrEventListenerObject,
   );
   document.removeEventListener("keydown", handleKeyDown);
   document.removeEventListener("keyup", handleKeyUp);
@@ -32,7 +32,7 @@ export default async function bootstrapGame({
   document.addEventListener("keyup", handleKeyUp);
   document.addEventListener(
     "click",
-    handleClick as EventListenerOrEventListenerObject
+    handleClick as EventListenerOrEventListenerObject,
   );
 
   let rawFiles = document.querySelector("input")?.files;
@@ -45,7 +45,7 @@ export default async function bootstrapGame({
   let files = Array.from(rawFiles);
 
   let jsonFiles = files.filter(
-    (file) => file.name.endsWith(".json") || file.name.endsWith(".jsonc")
+    (file) => file.name.endsWith(".json") || file.name.endsWith(".jsonc"),
   );
   const luaFiles = files.filter((file) => file.name.endsWith(".lua"));
 
@@ -100,13 +100,17 @@ export default async function bootstrapGame({
     
     <div id="no-cartridge-warning-bg"></div>`;
 
-    document.querySelector("button#nogame")?.addEventListener("click", () => {
+    document.querySelector("#nogame")?.addEventListener("click", () => {
       document.body.querySelector("div#no-cartridge-warning")?.remove();
+      document.body.querySelector("div#no-cartridge-warning-bg")?.remove();
+
       bootstrapGame({ ensureSelectedFile: false, canvasElement });
     });
 
-    document.querySelector("button#loadcart")?.addEventListener("click", () => {
-      document.querySelector<HTMLInputElement>('input[type="file"]')?.click();
+    document.querySelector("#loadcart")?.addEventListener("click", () => {
+      const fileInput =
+        document.querySelector<HTMLInputElement>('input[type="file"]');
+      fileInput!.click();
 
       const a = () => {
         rawFiles = document.querySelector("input")?.files;
@@ -119,11 +123,13 @@ export default async function bootstrapGame({
         files = Array.from(rawFiles);
 
         jsonFiles = files.filter(
-          (file) => file.name.endsWith(".json") || file.name.endsWith(".jsonc")
+          (file) => file.name.endsWith(".json") || file.name.endsWith(".jsonc"),
         );
 
         if (jsonFiles.length > 0) {
           document.body.querySelector("div#no-cartridge-warning")?.remove();
+          document.body.querySelector("div#no-cartridge-warning-bg")?.remove();
+
           bootstrapGame({ ensureSelectedFile: false, canvasElement });
         } else {
           requestAnimationFrame(a);
@@ -141,7 +147,7 @@ export default async function bootstrapGame({
   const codeFromFile = (await luaFiles[0]?.text()) || "";
 
   const codeError = loadCartridge(
-    parse((await jsonFiles[0]?.text()) || "") || []
+    parse((await jsonFiles[0]?.text()) || "") || [],
   );
 
   if (
@@ -182,13 +188,13 @@ export default async function bootstrapGame({
           x: keysPressed.get("ArrowRight")
             ? 1
             : keysPressed.get("ArrowLeft")
-            ? -1
-            : 0,
+              ? -1
+              : 0,
           y: keysPressed.get("ArrowDown")
             ? 1
             : keysPressed.get("ArrowUp")
-            ? -1
-            : 0,
+              ? -1
+              : 0,
           keyX: keysPressed.get("x") || false,
           keyC: keysPressed.get("c") || false,
         }),
