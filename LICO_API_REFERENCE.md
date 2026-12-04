@@ -1,122 +1,91 @@
-# LICO-16 Complete API Reference
+> THIS FILE IS MADE WITH AI. I REVIEWED IT ONCE BUT IT SOUNDS A BIT WEIRD. PLEASE FORGIVE ME.
 
-A comprehensive guide to the LICO-16 fantasy console API, including all available functions, data structures, and usage examples.
+# LICO-16 API Reference
 
----
+LICO-16 is a browser-based fantasy console that runs Lua code. It exposes drawing,
+input, asset loading, and sound APIs through the global `lico` table.
 
-## Table of Contents
+## Contents
 
-1. [Overview](#overview)
-2. [Core API Functions](#core-api-functions)
-3. [Canvas Operations](#canvas-operations)
-4. [Sprite & Graphics](#sprite--graphics)
-5. [Input Handling](#input-handling)
-6. [Audio System](#audio-system)
-7. [Game Loop](#game-loop)
-8. [Data Structures](#data-structures)
-9. [Constants](#constants)
-10. [Error Handling](#error-handling)
+1. [Console and Cartridge Basics](#console-and-cartridge-basics)
+2. [Lifecycle API](#lifecycle-api)
+3. [Canvas API](#canvas-api)
+4. [Assets and Sprites](#assets-and-sprites)
+5. [Sprite Transforms](#sprite-transforms)
+6. [Input API](#input-api)
+7. [Sound API](#sound-api)
+8. [Cartridge Format](#cartridge-format)
+9. [Data Structures](#data-structures)
+10. [Limits and Constants](#limits-and-constants)
 11. [Memory Management](#memory-management)
-12. [Complete Examples](#complete-examples)
+12. [Errors and Debugging](#errors-and-debugging)
+13. [Examples](#examples)
+14. [API Summary](#api-summary)
 
 ---
 
-## Overview
+## Console and Cartridge Basics
 
-LICO-16 is a fantasy console that runs Lua scripts and provides a complete API for creating retro-style games and applications. The console features:
+- The Lua environment is created by loading a cartridge or by selecting a `.lua`
+  file separately.
+- The logical canvas is 128 x 128 pixels.
+- The HTML canvas is displayed at 4x scale, so it is 512 x 512 pixels.
+- Lua code can use the global `lico` table and normal Lua built-ins.
+- The console provides three built-in palettes.
+- There are 14 visible color entries in each palette, plus transparent entry `0`.
+- Sprites are 8 x 8 pixels.
+- The game loop targets 60 FPS.
 
-- **Output**: 128x128 pixel display, scaled 4x for viewing
-- **Color Palettes**: 15 colors per palette (plus 1 transparent color = 16 total)
-- **Sprites**: 8x8 pixel art assets stored in cartridges
-- **Audio**: Comprehensive audio feature that are limited to promote creativity
-- **Input**: Arrow keys, X key, and C key (similar to PICO-8)
-- **Storage**: Cartridge-based asset loading system
+To run a game:
 
-All LICO-16 functions are accessed through the global `lico` object in Lua.
+1. Load or continue without a cartridge.
+2. Select a cartridge `.json`/`.jsonc` file and optionally a `.lua` file.
+3. Configure `lico.setStart`, `lico.setUpdate`, and `lico.startGame`.
+
+If a Lua file is selected, its contents are used instead of the cartridge's
+`code` object.
 
 ---
 
-## Core API Functions
+## Lifecycle API
 
-### `lico.setStart(function)`
+### `lico.setStart(start)`
 
-Sets the initialization function that runs once when the game starts.
-
-**Parameters:**
-
-- `function`: A Lua function with no parameters
-
-**Returns:** None
-
-**Example:**
+Saves the function that runs once from `lico.startGame()`.
 
 ```lua
-function init()
-  print("Game started!")
+lico.setStart(function()
+  print("Started")
   lico.resetCanvas()
-end
-
-lico.setStart(init)
+end)
 ```
 
-**Use Cases:**
+**Parameters**
 
-- Load sprites
-- Initialize game state
-- Set up level data
-- Configure starting conditions
+- `start`: Lua function with no required parameters.
 
----
+**Returns:** Nothing
 
-### `lico.setUpdate(function)`
+### `lico.setUpdate(update)`
 
-Sets the update function that runs every frame (~60 FPS).
-
-**Parameters:**
-
-- `function`: A Lua function with no parameters
-
-**Returns:** None
-
-**Example:**
+Saves the function that runs once per update frame.
 
 ```lua
-function update()
-  local input = lico.input()
-  if input.x == 1 then
-    -- Move right
-  end
-end
-
-lico.setUpdate(update)
+lico.setUpdate(function()
+  lico.resetCanvas()
+end)
 ```
 
-**Use Cases:**
+**Parameters**
 
-- Handle player input
-- Update game logic
-- Move entities
-- Detect collisions
-- Render to screen
+- `update`: Lua function with no required parameters.
 
----
+**Returns:** Nothing
 
 ### `lico.startGame()`
 
-Begins the game loop, calling the update function every frame.
-
-**Parameters:** None
-
-**Returns:** None
-
-**Notes:**
-
-- Must be called after `setStart` and `setUpdate` are defined
-- Runs asynchronously, meaning that the rest of the code will run.
-- Continues calling `setUpdate` until page reload
-- Targets 60 FPS with ~16.67ms per frame
-
-**Example:**
+Runs the start function once and schedules the update loop with
+`requestAnimationFrame`.
 
 ```lua
 lico.setStart(init)
@@ -124,486 +93,502 @@ lico.setUpdate(update)
 lico.startGame()
 ```
 
+**Parameters:** None
+
+**Returns:** Nothing
+
+The loop requests updates at approximately 60 FPS. It does not return a loop
+handle or stop function.
+
 ---
 
-## Canvas Operations
+## Canvas API
 
 ### `lico.resetCanvas()`
 
-Clears the entire canvas to black and resets dimensions.
-
-**Parameters:** None
-
-**Returns:** None
-
-**Details:**
-
-- Clears all drawn sprites and pixels
-- Canvas is 128x128 pixels
-- Displayed at 4x scale (512x512 on screen)
-- Typically Called at the start of each frame
-
-**Example:**
+Clears the canvas and restores its 128 x 128 logical dimensions at 4x scale.
 
 ```lua
 function update()
   lico.resetCanvas()
-  -- Draw new frame here
-  lico.writeLoadedSprite(spriteRefs[0].get(), {x = 50, y = 50})
+  lico.writeLoadedSprite(sprite.get(), {x = 32, y = 32})
 end
 ```
 
----
+**Parameters:** None
+
+**Returns:** Nothing
+
+Call this before drawing each frame to avoid leaving previous frames visible.
 
 ### `lico.fillCanvas(r, g, b)`
 
-Fills the entire canvas with a solid color.
-
-**Parameters:**
-
-- `r`: Red value (0-255)
-- `g`: Green value (0-255)
-- `b`: Blue value (0-255)
-
-**Returns:** None
-
-**Details:**
-
-- No transparency
-- Typically called after `clearCanvas()`
-- No memory usage
-
-**Example:**
+Fills the full displayed canvas with an RGB color.
 
 ```lua
-function update()
-  lico.resetCanvas()
-  lico.fillCanvas(255, 50, 50)
-end
+lico.fillCanvas(16, 20, 32)
 ```
+
+**Parameters**
+
+- `r`: Red channel (normally `0` through `255`)
+- `g`: Green channel (normally `0` through `255`)
+- `b`: Blue channel (normally `0` through `255`)
+
+**Returns:** Nothing
+
+`fillCanvas` writes over the physical 512 x 512 canvas. The implementation does
+not add a separate clear call before filling.
 
 ---
 
-## Sprite & Graphics
+## Assets and Sprites
 
 ### `lico.load(index)`
 
-Loads a sprite or sound asset from the cartridge.
-
-**Parameters:**
-
-- `index`: Integer index of the asset in your cartridge
-
-**Returns:** A Lua table with the following methods:
-
-- `.get()`: Returns the loaded asset object
-- `.unload()`: Removes the asset from memory
-
-**Details:**
-
-- Assets are stored in the cartridge JSON file
-- Each loaded asset consumes fictional memory
-- Call this in the `setStart` function
-- Maximum ~500 sprites per typical cartridge
-- Throws error if index is out of range or memory exceeded
-- Use `.unload()` to free up memory when asset is no longer needed
-
-**Example:**
+Loads an object from the cartridge at a zero-based array index.
 
 ```lua
-function init()
-  spriteRefs = {}
-  for i = 0, 12 do
-    spriteRefs[i] = lico.load(i)
-  end
+local player = lico.load(0)
+```
+
+**Parameters**
+
+- `index`: Zero-based cartridge item index.
+
+**Returns:** A Lua table with:
+
+- `get()`: returns the loaded object.
+- `unload()`: releases the object's fictional runtime memory charge.
+
+The item must exist and memory usage must remain below `MEMORY_SIZE`.
+
+```lua
+local player = lico.load(0)
+local image = player.get()
+
+if image then
+  lico.writeLoadedSprite(image, {x = 50, y = 75})
 end
+
+-- When the asset is no longer needed:
+player.unload()
 ```
 
-**Memory Management Example:**
+After `unload()`, `get()` returns `nil`.
+
+Load assets in `setStart` whenever possible. Avoid calling `lico.load()` in
+every update frame.
+
+### `lico.writeLoadedSprite(sprite, position, transform?)`
+
+Draws an 8 x 8 loaded image.
 
 ```lua
-local sprite = lico.load(5)
-
--- Use sprite
-lico.writeLoadedSprite(sprite.get(), {x = 50, y = 50})
-
--- Later, when done with sprite, free memory
-sprite.unload()
--- sprite.get() will now return nil
+lico.writeLoadedSprite(
+  playerSprite,
+  {x = 64, y = 64},
+  {flipX = true}
+)
 ```
+
+**Parameters**
+
+- `sprite`: Image object returned by `.get()`.
+- `position`: `{x = number, y = number}` in logical canvas pixels.
+- `transform`: Optional transform table described below.
+
+**Returns:** Nothing
+
+Coordinates are passed through `math.floor` for placement. Parts outside the
+canvas are not meaningful even though the implementation may attempt to write
+them. Palette entry `0` is transparent and is not drawn.
+
+Changing a sprite with `rotate`, `flipX`, or `flipY` does not mutate the original
+cartridge data.
 
 ---
 
-### `lico.writeLoadedSprite(sprite, position)`
+## Sprite Transforms
 
-Draws a loaded sprite to the canvas at the specified position.
-
-**Parameters:**
-
-- `sprite`: A loaded sprite object (returned from `.get()`)
-- `position`: Table with structure `{x = number, y = number}`
-
-**Returns:** None
-
-**Details:**
-
-- Draws 8x8 pixel sprites
-- Position is in pixels (0-127 for both X and Y)
-- Pixels outside canvas are clipped
-- Transparent pixels (color 0) are not drawn
-
-**Example:**
-
-```lua
-local marioSprite = spriteRefs[0].get()
-lico.writeLoadedSprite(marioSprite, {x = 50, y = 75})
-```
-
----
-
-## Input Handling
-
-### `lico.input()`
-
-Returns the current input state.
-
-**Parameters:** None
-
-**Returns:** A Lua table with the following structure:
+The optional third argument may contain these fields:
 
 ```lua
 {
-  x = -1|0|1,    -- Horizontal input (-1 left, 0 none, 1 right)
-  y = -1|0|1,    -- Vertical input (-1 up, 0 none, 1 down)
-  keyX = bool,   -- X key state (jump)
-  keyC = bool    -- C key state (action)
+  rotate = 45 | 90 | 180,
+  flipX = true | false,
+  flipY = true | false,
+  usePallette = 0 | 1 | 2
 }
 ```
 
-**Keyboard Mapping:**
+### `rotate`
 
-- `x`: Arrow Left (-1), Arrow Right (1)
-- `y`: Arrow Up (-1), Arrow Down (1)
-- `keyX`: X key (mapped to "x" in browser)
-- `keyC`: C key (mapped to "c" in browser)
+- `90`: Rotates the sprite 90 degrees clockwise.
+- `180`: Reverses the pixel array, rotating the sprite 180 degrees.
+- `45`: Applies the implementation's 45-degree pixel skew, not a normal
+  bounding-box 45-degree resize.
+- Any other value throws `"Invalid rotation value"`.
 
-**Details:**
+### `flipX`
 
-- Called every frame in update function
-- Returns instantaneous state (no buffering)
-- Keys are case-insensitive
-- Multiple keys can be pressed simultaneously
+Mirrors the sprite horizontally.
 
-**Example:**
+### `flipY`
+
+Mirrors the sprite vertically.
+
+### `usePallette`
+
+Overrides the sprite's stored palette. Valid palette indexes are `0`, `1`, and
+`2`. The field name is intentionally spelled `usePallette` to match the API.
+Passing `nil` or `0` uses the sprite's original palette behavior.
+
+Example:
 
 ```lua
-function update()
-  local input = lico.input()
+lico.writeLoadedSprite(sprite.get(), {x = 24, y = 40}, {
+  rotate = 90,
+  flipX = true,
+  usePallette = 1
+})
+```
 
-  if input.x == 1 then
-    mario.x = mario.x + 2  -- Move right
-  elseif input.x == -1 then
-    mario.x = mario.x - 2  -- Move left
-  end
+---
 
-  if input.keyX == true then
-    mario.velocityY = -8   -- Jump
-  end
+## Input API
+
+### `lico.input()`
+
+Returns a snapshot of the currently held keyboard inputs.
+
+```lua
+local input = lico.input()
+
+if input.x == -1 then
+  player.x = player.x - player.speed
+elseif input.x == 1 then
+  player.x = player.x + player.speed
+end
+
+if input.keyX then
+  jump()
 end
 ```
 
+```lua
+{
+  x = -1 | 0 | 1,
+  y = -1 | 0 | 1,
+  keyX = boolean,
+  keyC = boolean
+}
+```
+
+**Keyboard mapping**
+
+| Field | Keys |
+| --- | --- |
+| `x = -1` | Left Arrow |
+| `x = 1` | Right Arrow |
+| `y = -1` | Up Arrow |
+| `y = 1` | Down Arrow |
+| `keyX` | `x` key |
+| `keyC` | `c` key |
+
+Input is not buffered. Check it in `update()` for held-key behavior. The key
+names are not normalized, so `x` and `c` must be typed in lowercase for the
+current implementation.
+
 ---
 
-## Audio System
+## Sound API
 
 ### `lico.playLoadedSound(loadedSound, id)`
 
-Plays a sound loaded from the cartridge.
-
-**Parameters:**
-
-- `loadedSound`: A loaded sound object from `lico.load()`
-- `id`: Unique sound ID (number)
-
-**Returns:** Async function (returns promise)
-
-**Details:**
-
-- Plays sounds sequentially if they have multiple notes
-- Uses Web Audio API for synthesis
-- Supports 4 waveform types: Pulse (A), Square (B), Triangle (C), Sawtooth (D)
-- Note range: -15 to 15 semitones from C5
-- Wait for promise to complete before playing again with same ID
-
-**Example:**
+Plays a loaded sound object's notes sequentially.
 
 ```lua
-local jumpSound = lico.load(13)
-lico.playLoadedSound(jumpSound.get(), 0)
+local jump = lico.load(13)
+lico.playLoadedSound(jump.get(), 0)
 ```
 
----
+**Parameters**
+
+- `loadedSound`: Sound object returned by `.get()`.
+- `id`: Number used to group playback timeouts for `lico.stopSound`.
+
+**Returns:** An asynchronous JavaScript promise chain
+
+Before use, verify that the loaded object has `type = "sound"`. A sound sequence
+waits for each note's `length` before advancing.
+
+Waveforms:
+
+| Type | Waveform |
+| --- | --- |
+| `A` | Pulse, approximated with a custom 25% duty waveform |
+| `B` | Square |
+| `C` | Triangle |
+| `D` | Sawtooth |
+
+The frequency is based on C5 (`523.25 Hz`). A note of `0` is C5; positive and
+negative notes move by semitones.
 
 ### `lico.stopSound(id)`
 
-Stops a currently playing sound by ID.
-
-**Parameters:**
-
-- `id`: The sound ID to stop
-
-**Returns:** None
-
-**Example:**
+Clears pending sequence timeouts associated with an ID.
 
 ```lua
-lico.stopSound(0)  -- Stop the jump sound
+lico.stopSound(0)
 ```
+
+**Parameters**
+
+- `id`: The playback ID passed to `lico.playLoadedSound`.
+
+**Returns:** Nothing
+
+The stop function clears scheduled note advancement. It does not directly stop
+the currently active Web Audio oscillator, whose own oscillator end time may
+still complete.
 
 ---
 
-## Game Loop
+## Cartridge Format
 
-### Game Loop Flow
+A cartridge is a JSON or JSONC array. Each item is a sprite, sound, or code
+object.
 
-```
-1. lico.setStart() is called
-   ↓
-2. init() function executes (load sprites, set up state)
-   ↓
-3. lico.startGame() initiates the loop
-   ↓
-4. Every ~16.67ms (60 FPS):
-   - update() function executes
-   - Handle input
-   - Update logic
-   - Render (resetCanvas + writeLoadedSprite)
-   ↓
-5. Loop continues until page reload
+### Image
+
+```json
+{
+  "type": "image",
+  "content": {
+    "palette": 0,
+    "pixels": [0, 0, 0, 1, 1, 0, 0, 0]
+  }
+}
 ```
 
-### Timing
+An image must contain 64 pixel values in row-major order. Each pixel is a palette
+index for the selected palette. Index `0` is transparent.
 
-- **Target FPS**: 60 frames per second
-- **Frame Duration**: ~16.67 milliseconds
+The exported image format from the creator contains `palette` and `pixels`
+directly. Wrap it as the `content` object and add `"type": "image"` when
+creating a cartridge item.
+
+### Sound
+
+```json
+{
+  "type": "sound",
+  "content": [
+    {"type": "B", "note": 4, "volume": 1, "length": 350},
+    {"type": "B", "note": 0, "volume": 0, "length": 350}
+  ]
+}
+```
+
+### Code
+
+A cartridge may include Lua code in a `code` item:
+
+```json
+{
+  "type": "code",
+  "content": "lico.setUpdate(function()\n  lico.resetCanvas()\nend)\nlico.startGame()"
+}
+```
+
+The cartridge loader expects to find at least one code item unless a separate
+`.lua` file is supplied.
+
+External Lua files are selected alongside the cartridge file and take precedence
+over cartridge code.
 
 ---
 
-## Data Storage Structures
+## Data Structures
 
-### Sprite Object (Loaded)
+### Loaded image
 
 ```lua
 {
   type = "image",
   content = {
-    palette = 0,           -- Palette index (0-2)
-    pixels = {number, ...} -- 64 palette indices (8x8)
+    palette = 0,
+    pixels = { 0, 0, 0, ... } -- 64 values
   }
 }
 ```
 
-### Sound Object (Loaded)
+### Loaded sound
 
 ```lua
 {
   type = "sound",
   content = {
     {
-      type = "A"|"B"|"C"|"D",  -- Waveform type
-      note = -15..15,           -- Semitone offset from C5
-      volume = 0|0.25|0.3|0.5|0.75|0.85|0.9|1,
-      length = 0|1|100|350|500|700|750|1400  -- Duration in ms
-    },
-    -- More sound notes...
+      type = "A" | "B" | "C" | "D",
+      note = -15 | ... | 15,
+      volume = 0 | 0.25 | 0.3 | 0.5 | 0.75 | 0.85 | 0.9 | 1,
+      length = 0 | 1 | 100 | 350 | 500 | 700 | 750 | 1400
+    }
   }
 }
 ```
 
-### Input State
+### Asset reference
 
 ```lua
 {
-  x = -1|0|1,      -- Horizontal direction
-  y = -1|0|1,      -- Vertical direction
-  keyX = boolean,  -- X key (jump)
-  keyC = boolean   -- C key (action)
+  get = function(),
+  unload = function()
 }
 ```
 
-### Position/Coordinates
+### Position
 
 ```lua
-{
-  x = number,  -- X pixel coordinate (0-127)
-  y = number   -- Y pixel coordinate (0-127)
-}
-```
-
-### Color (RGBA)
-
-```lua
-{
-  r = 0-255,   -- Red channel
-  g = 0-255,   -- Green channel
-  b = 0-255,   -- Blue channel
-  a = bool     -- Alpha/transparency
-}
+{x = number, y = number}
 ```
 
 ---
 
-## Constants
+## Limits and Constants
 
-### Canvas Dimensions
+| Item | Value |
+| --- | --- |
+| Logical canvas width | 128 pixels |
+| Logical canvas height | 128 pixels |
+| Canvas scale | 4x |
+| Physical canvas size | 512 x 512 pixels |
+| Sprite dimensions | 8 x 8 pixels |
+| Palettes | 3 |
+| Palette entries | 15 slots each; index `0` transparent |
+| Target frame rate | 60 FPS |
+| Storage size constant | `1,000,000` bits |
+| Runtime memory constant | `131,072` bits |
 
-- **Width**: 128 pixels
-- **Height**: 128 pixels
-- **Display Scale**: 4x (512x512 on screen)
-- **Sprite Size**: 8x8 pixels
+The storage and memory values are fictional bit limits used by the engine.
 
-### Memory Limits
+Sound constraints:
 
-- **Total Storage**: 128 MB (2^27 bits)
-- **Runtime Memory**: 1 MB (2^20 bits)
-- **Max Cartridge Items**: ~13 sprites (varies with image data)
+| Field | Allowed values |
+| --- | --- |
+| `type` | `A`, `B`, `C`, `D` |
+| `note` | `-15` through `15`, inclusive |
+| `volume` | `0`, `0.25`, `0.3`, `0.5`, `0.75`, `0.85`, `0.9`, `1` |
+| `length` | `0`, `1`, `100`, `350`, `500`, `700`, `750`, `1400` milliseconds |
 
-### Sprite Memory Calculation
-
-```
-Image: palette_index (4 bits) + type (4 bits) + (pixels × 4 bits) = total bits
-Sound: type (2 bits) + note (5 bits) + volume (3 bits) + length (6 bits) × note_count
-```
-
-## Error Handling
-
-### Memory Errors
-
-```lua
--- Thrown when:
--- 1. Loading exceeds STORAGE_SIZE
--- 2. Runtime memory exceeds MEMORY_SIZE
--- 3. Invalid cartridge format
-
--- Caught via Lua error handling:
-if not pcall(function() lico.load(999) end) then
-  print("Failed to load sprite")
-end
-```
-
-### Cartridge Errors
-
-```lua
--- Common errors:
--- "Cartridge too large to fit in fictional memory"
--- "No code in cartridge"
--- "UNREACHABLE REACHED" - Internal error
-
--- Cartridge loading happens before game starts
-```
-
-### Invalid Input
-
-```lua
--- lico.input() always returns valid table
--- Safe to call multiple times
--- No error states for input
-```
+Invalid sound values are ignored by `playSound` with a browser console warning.
 
 ---
 
 ## Memory Management
 
-### Asset Loading
+### Loading
 
 ```lua
 function init()
-  -- Load sprites during init (one-time cost)
   spriteRefs = {}
+
   for i = 0, 12 do
-    spriteRefs[i] = lico.load(i)
+    local ok, ref = pcall(function()
+      return lico.load(i)
+    end)
+
+    if ok then
+      spriteRefs[i] = ref
+    end
   end
-
-  -- Store references for use in update()
-end
-
-function update()
-  -- Use already-loaded sprites (no additional memory cost)
-  lico.writeLoadedSprite(spriteRefs[0].get(), {x = 50, y = 50})
 end
 ```
 
-### Asset Unloading
+### Unloading
 
 ```lua
--- Load an asset
-local sprite = lico.load(5)
-
--- Use it in game
-lico.writeLoadedSprite(sprite.get(), {x = 50, y = 50})
-
--- When done, free memory
 sprite.unload()
 
--- Now sprite.get() returns nil and memory is freed
+-- get() now returns nil
+local stillLoaded = sprite.get()
 ```
 
-### Memory Display
+The runtime memory bar shows the current loaded-object usage. The storage bar
+shows cartridge and external-code usage against `STORAGE_SIZE`.
 
-The game shows real-time memory usage:
+Memory guidelines:
 
-- **Storage Bar** (top right): Cartridge size vs 128MB limit
-- **Memory Bar** (below storage): Runtime memory vs 1MB limit
-
-### Optimization Tips
-
-1. **Load sprites once in `setStart`**, not in `update`
-2. **Reuse sprite references** across frames
-3. **Unload sprites when no longer needed** using `.unload()` to free memory
-4. **Minimize cartridge size** by using efficient sprite compression
-5. **Avoid creating new tables** every frame if possible
+1. Load assets during initialization.
+2. Store references outside `update`.
+3. Unload assets that are no longer needed.
+4. Avoid repeated loads of the same cartridge item.
+5. Keep sprite data at exactly 64 pixels per image.
+6. Reuse table data and avoid allocations in hot update loops.
 
 ---
 
-## Complete Examples
+## Errors and Debugging
 
-### Example 1: Simple Animation Loop
+### Cartridge loading errors
+
+The bootstrapper replaces the page with an error screen for loading failures.
+Common cartridge-related errors include:
+
+- `"No code in cartridge"`
+- `"Cartridge too large to fit in fictional memory."`
+- `"UNREACHABLE REACHED, THE WORLD WILL END"`
+
+Use Lua `pcall` around operations that may throw:
 
 ```lua
-local sprite = {}
+local ok, ref = pcall(function()
+  return lico.load(999)
+end)
 
-function init()
-  sprite = lico.load(0)
-  lico.resetCanvas()
+if not ok then
+  print("Asset could not be loaded:", ref)
 end
-
-function update()
-  lico.resetCanvas()
-  lico.writeLoadedSprite(sprite.get(), {x = 60, y = 60})
-end
-
-lico.setStart(init)
-lico.setUpdate(update)
-lico.startGame()
 ```
 
-### Example 2: Player Movement
+External Lua script errors are shown as an on-page error and include a reload
+button.
+
+### Console output
 
 ```lua
-local spriteRefs = {}
+print("Score:", score)
+print("Player position:", player.x, player.y)
+```
+
+### Useful checks
+
+- Verify cartridge item indexes and item count.
+- Verify that `.get()` is called after `lico.load`.
+- Verify that image data contains 64 numbers.
+- Verify that palette indexes are in range.
+- Verify that sound values use the allowed enums.
+- Check browser console for memory, sprite, and Web Audio warnings.
+
+---
+
+## Examples
+
+### Player movement
+
+```lua
+local playerSprite
 local player = {x = 64, y = 64, speed = 2}
 
 function init()
-  -- Load sprites
-  for i = 0, 3 do
-    spriteRefs[i] = lico.load(i)
-  end
+  playerSprite = lico.load(0)
 end
 
 function update()
   local input = lico.input()
 
-  -- Handle input
   if input.x == 1 then
     player.x = player.x + player.speed
   elseif input.x == -1 then
@@ -616,15 +601,13 @@ function update()
     player.y = player.y - player.speed
   end
 
-  -- Clamp to canvas
   if player.x < 0 then player.x = 0 end
   if player.x > 120 then player.x = 120 end
   if player.y < 0 then player.y = 0 end
   if player.y > 120 then player.y = 120 end
 
-  -- Draw
   lico.resetCanvas()
-  lico.writeLoadedSprite(spriteRefs[0].get(), {x = player.x, y = player.y})
+  lico.writeLoadedSprite(playerSprite.get(), player)
 end
 
 lico.setStart(init)
@@ -632,26 +615,46 @@ lico.setUpdate(update)
 lico.startGame()
 ```
 
-### Example 4: Sound Playback
+### Transformed sprite
 
 ```lua
-local soundRefs = {}
+local enemy
 
 function init()
-  -- Load sound asset
-  soundRefs.jump = lico.load(13)
+  enemy = lico.load(4)
+end
+
+function update()
+  lico.resetCanvas()
+  lico.writeLoadedSprite(enemy.get(), {x = 48, y = 48}, {
+    rotate = 90,
+    flipX = true,
+    usePallette = 2
+  })
+end
+
+lico.setStart(init)
+lico.setUpdate(update)
+lico.startGame()
+```
+
+### Jump sound
+
+```lua
+local jump
+
+function init()
+  jump = lico.load(13)
 end
 
 function update()
   local input = lico.input()
 
-  if input.keyX == true then
-    -- Play jump sound
-    lico.playLoadedSound(soundRefs.jump.get(), 0)
+  if input.keyX then
+    lico.playLoadedSound(jump.get(), 0)
   end
 
-  if input.keyC == true then
-    -- Stop sound
+  if input.keyC then
     lico.stopSound(0)
   end
 end
@@ -661,141 +664,35 @@ lico.setUpdate(update)
 lico.startGame()
 ```
 
----
+Repeated calls with the same sound ID should normally wait until the previous
+sequence is no longer needed.
 
-## Debugging
-
-### Console Output
-
-```lua
-print("Debug message")  -- Visible in browser console
-```
-
-### Error Handling
+### Collision check
 
 ```lua
-if pcall(function()
-  -- Risky code
-end) then
-  print("Success")
-else
-  print("Error occurred")
-end
-```
-
-### Memory Monitoring
-
-- Check the "Memory" and "Storage" bars in top-right corner
-- View memory/storage percentage in browser console
-- Monitor for memory-related errors during asset loading
-
----
-
-## Advanced Topics
-
-### Custom Collision Detection
-
-```lua
-function checkCollision(x1, y1, w1, h1, x2, y2, w2, h2)
-  return x1 < x2 + w2 and x1 + w1 > x2 and
-         y1 < y2 + h2 and y1 + h1 > y2
-end
-```
-
-### State Machines
-
-```lua
-local mario = {state = "idle"}
-
-function updateMario()
-  if mario.state == "idle" then
-    -- Handle idle state
-  elseif mario.state == "running" then
-    -- Handle running state
-  elseif mario.state == "jumping" then
-    -- Handle jumping state
-  end
-end
-```
-
-### Sprite Animation
-
-```lua
-local animation = {frame = 0, speed = 0.1}
-
-function updateAnimation()
-  animation.frame = (animation.frame + animation.speed) % 4
-  local frameIndex = math.floor(animation.frame)
-  return frameIndex
-end
-```
-
-### Camera/Viewport
-
-```lua
-local camera = {x = 0, y = 0}
-
-function drawWithCamera(sprite, worldX, worldY)
-  local screenX = worldX - camera.x
-  local screenY = worldY - camera.y
-
-  if screenX >= -8 and screenX <= 128 and
-     screenY >= -8 and screenY <= 128 then
-    lico.writeLoadedSprite(sprite.get(), {x = screenX, y = screenY})
-  end
-end
-
-function updateCamera()
-  camera.x = player.x - 64  -- Center on player
-  camera.y = player.y - 64
-
-  -- Clamp camera
-  if camera.x < 0 then camera.x = 0 end
-  if camera.y < 0 then camera.y = 0 end
+function rectanglesOverlap(a, b)
+  return a.x < b.x + b.w and
+         a.x + a.w > b.x and
+         a.y < b.y + b.h and
+         a.y + a.h > b.y
 end
 ```
 
 ---
 
-## API Summary Table
+## API Summary
 
-| Function                   | Parameters  | Returns | Purpose                                            |
-| -------------------------- | ----------- | ------- | -------------------------------------------------- |
-| `lico.setStart()`          | function    | void    | Set init function                                  |
-| `lico.setUpdate()`         | function    | void    | Set update function                                |
-| `lico.startGame()`         | -           | void    | Start game loop                                    |
-| `lico.resetCanvas()`       | -           | void    | Clear screen                                       |
-| `lico.fillCanvas()`        | r, g, b     | void    | Fill screen with color                             |
-| `lico.load()`              | index       | table   | Load asset (with `.get()` and `.unload()` methods) |
-| `.get()`                   | -           | object  | Retrieve loaded asset                              |
-| `.unload()`                | -           | void    | Remove asset from memory                           |
-| `lico.writeLoadedSprite()` | sprite, pos | void    | Draw sprite                                        |
-| `lico.input()`             | -           | table   | Get input state                                    |
-| `lico.playLoadedSound()`   | sound, id   | promise | Play sound                                         |
-| `lico.stopSound()`         | id          | void    | Stop sound                                         |
-
----
-
-## Limitations & Constraints
-
-### Hardware Constraints
-
-- **Display**: 128x128 pixels (fixed)
-- **Sprite Size**: 8x8 pixels (fixed)
-- **Colors**: 15 per palette (fixed)
-- **Palettes**: 3 total (fixed)
-- **Storage**: 128MB total
-- **Memory**: 1MB at runtime
-
-### Technical Constraints
-
-- **FPS**: 60 (fixed)
-- **Language**: Lua only
-- **Platform**: Web browsers with Web Audio API
-
-### Game Design Constraints
-
-- Think in 8x8 pixel increments
-- Limited animation frames per sprite
-- Plan cartridge size carefully
-- Optimize for 60 FPS consistently
+| API | Parameters | Purpose |
+| --- | --- | --- |
+| `lico.setStart()` | `function` | Set the one-time initialization function |
+| `lico.setUpdate()` | `function` | Set the per-frame update function |
+| `lico.startGame()` | None | Run start and begin the frame loop |
+| `lico.resetCanvas()` | None | Clear and reset the canvas |
+| `lico.fillCanvas()` | `r, g, b` | Fill the canvas with RGB |
+| `lico.load()` | `index` | Load a cartridge asset reference |
+| `.get()` | None | Retrieve a loaded asset |
+| `.unload()` | None | Release an asset's runtime memory charge |
+| `lico.writeLoadedSprite()` | `sprite, position, transform?` | Draw a sprite |
+| `lico.input()` | None | Read keyboard state |
+| `lico.playLoadedSound()` | `loadedSound, id` | Play a sound sequence |
+| `lico.stopSound()` | `id` | Clear pending sequence timeouts |
