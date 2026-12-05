@@ -117,9 +117,12 @@ export default function playSound(sound: Sound) {
   };
 }
 
-const sounds: NodeJS.Timeout[][] = [];
+const sounds: ReturnType<typeof setTimeout>[][] = [];
 
-export async function playLoadedSound(loadedSound: LoadedSound, id: number) {
+export async function playLoadedSound(
+  { strValues: loadedSound }: { strValues: LoadedSound },
+  id: number,
+) {
   // Play each sound one after the other (sequentially).
   for (const sound of loadedSound.content) {
     // Reset sounds from the id
