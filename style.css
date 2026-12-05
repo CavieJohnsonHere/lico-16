@@ -1,5 +1,6 @@
 :root {
   --def-hue: 0;
+  --sec-hue: 50;
 }
 
 body {
@@ -213,8 +214,8 @@ h1 > span {
 }
 
 #storage {
-  background-color: hsl(var(--def-hue), 25%, 50%);
-  border-bottom: 5px solid hsl(var(--def-hue), 35%, 40%);
+  background-color: hsl(var(--sec-hue), 25%, 50%);
+  border-bottom: 5px solid hsl(var(--sec-hue), 35%, 40%);
   height: 15px;
   margin: 5px;
   width: 140px;
@@ -226,9 +227,9 @@ h1 > span {
 }
 
 #storage > div {
-  background-color: hsl(var(--def-hue), 100%, 50%);
-  border-bottom: 5px solid hsl(var(--def-hue), 100%, 40%);
-  box-shadow: 0 5px 0 0 hsl(var(--def-hue), 35%, 40%); /* second border */
+  background-color: hsl(var(--sec-hue), 100%, 50%);
+  border-bottom: 5px solid hsl(var(--sec-hue), 100%, 40%);
+  box-shadow: 0 5px 0 0 hsl(var(--sec-hue), 35%, 40%); /* second border */
   height: 100%;
   width: 0%;
 }
