@@ -39,7 +39,7 @@ export default async function bootstrapGame({
   if (!jsonFiles[0] && ensureSelectedFile) {
     document.body.insertAdjacentHTML(
       "beforeend",
-      `<div id="no-cartridge-warning">
+      `<div id="no-cartridge-warning" class="absolute top-1/2 left-1/2 z-40 -translate-x-1/2 -translate-y-1/2 border-b-10 border-stone-900 p-5 before:absolute before:inset-0 before:-z-10 before:bg-stone-800 before:brightness-125">
       <h1>
   No cartridge loaded!
   <svg
@@ -75,19 +75,26 @@ export default async function bootstrapGame({
   </svg>
 </h1>
       </h1>
-      <div id="nogame-container">
-        <div class="pop-button" id="nogame">
-          <div class="pop-base"></div>
-          <div class="pop-top" id="file-btn">Continue without a cartridge</div>
-        </div>
-        <div class="pop-button" id="loadcart">
-          <div class="pop-base"></div>
-          <div class="pop-top" id="file-btn">Load a cartridge</div>
-        </div>
-      </div>
+      <div id="nogame-container" class="grid gap-5">
+  <div class="group relative w-fit cursor-pointer select-none" id="nogame">
+    <div class="absolute bottom-0 left-0 z-1 size-full bg-red-900 brightness-75"></div>
+    <div
+      class="relative -top-1.75 z-2 bg-red-900 px-5 py-2.5 text-[16px] text-white transition-[top] duration-1000 ease-spring group-hover:-top-3 group-active:top-0 group-active:duration-100 group-active:ease-in-out"
+    >
+      Continue without a cartridge
     </div>
+  </div>
+  <div class="group relative w-fit cursor-pointer select-none" id="loadcart">
+    <div class="absolute bottom-0 left-0 z-1 size-full bg-red-900 brightness-75"></div>
+    <div
+      class="relative -top-1.75 z-2 bg-red-900 px-5 py-2.5 text-[16px] text-white transition-[top] duration-1000 ease-spring group-hover:-top-3 group-active:top-0 group-active:duration-100 group-active:ease-in-out"
+    >
+      Load a cartridge
+    </div>
+  </div>
+</div>
     
-    <div id="no-cartridge-warning-bg"></div>`,
+    <div id="no-cartridge-warning-bg" class="absolute top-0 left-0 z-39 h-screen w-screen bg-black/50 backdrop-blur-[5px]"></div>`,
     );
 
     document.querySelector("#nogame")?.addEventListener("click", () => {
