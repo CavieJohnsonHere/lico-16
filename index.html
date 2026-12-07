@@ -9,19 +9,40 @@
       href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css" />
   </head>
 
-  <body>
-    <div id="memory">
-      <div></div>
+  <body
+    class="flex h-screen w-screen flex-col items-center justify-center bg-stone-900 font-pixel leading-[normal]"
+  >
+    <!--
+      Color layers: filters apply to everything inside an element, so frames
+      that contain other things (#outline holds the canvas) get their color
+      from ::before / ::after layers behind the content instead of from the
+      element itself. ::after = face, ::before = darker lip below it.
+    -->
+    <div
+      id="memory"
+      class="absolute top-2.5 right-2.5 m-1.25 box-content h-3.75 w-35 border-b-5 border-transparent p-1.25 pb-3.75 before:absolute before:inset-x-0 before:top-full before:-z-10 before:h-1.25 before:bg-red-300 before:saturate-150 before:brightness-50 after:absolute after:inset-0 after:-z-10 after:bg-red-200 after:saturate-200 after:brightness-50"
+    >
+      <div
+        class="relative box-content h-full w-0 border-b-5 border-red-700 bg-red-600 after:absolute after:inset-x-0 after:top-full after:mt-1.25 after:h-1.25 after:bg-red-300 after:saturate-150 after:brightness-50"
+      ></div>
     </div>
-    <div id="storage">
-      <div></div>
+    <div
+      id="storage"
+      class="absolute top-15 right-2.5 m-1.25 box-content h-3.75 w-35 border-b-5 border-transparent p-1.25 pb-3.75 before:absolute before:inset-x-0 before:top-full before:-z-10 before:h-1.25 before:bg-amber-100 before:saturate-200 before:brightness-50 after:absolute after:inset-0 after:-z-10 after:bg-amber-300 after:saturate-50 after:brightness-75"
+    >
+      <div
+        class="relative box-content h-full w-0 border-b-5 border-yellow-600 bg-yellow-400 after:absolute after:inset-x-0 after:top-full after:mt-1.25 after:h-1.25 after:bg-amber-100 after:saturate-200 after:brightness-50"
+      ></div>
     </div>
-    <div id="overlay">
+    <div
+      id="overlay"
+      class="absolute inset-0 z-20 flex cursor-pointer items-center justify-center bg-black/50"
+    >
       <svg
-        class="pb"
+        class="text-red-300 saturate-50"
         viewBox="0 -12 30 66"
         width="36"
         overflow="visible"
@@ -60,11 +81,11 @@
           </filter>
         </defs>
 
-        <g class="pb-btn">
+        <g class="group animate-pb-bob">
           <rect width="30" height="30" fill="transparent" />
           <use
             href="#pb-shape"
-            class="pb-glow"
+            class="opacity-0 transition-opacity duration-200 group-hover:opacity-100"
             fill="currentColor"
             filter="url(#pb-glow)"
           />
@@ -72,22 +93,54 @@
         </g>
       </svg>
     </div>
-    <div id="outline">
-      <div id="inline"></div>
-      <canvas id="canvas"></canvas>
+    <div
+      id="outline"
+      class="relative h-min border-b-10 border-transparent p-2.5 pb-1.5 before:absolute before:inset-x-0 before:top-full before:-z-10 before:h-2.5 before:bg-red-300 before:saturate-150 before:brightness-50 after:absolute after:inset-0 after:-z-10 after:bg-red-200 after:saturate-200 after:brightness-50"
+    >
+      <div id="inline" class="bg-red-300 pt-1.25 saturate-150 brightness-50"></div>
+      <canvas id="canvas" class="bg-black"></canvas>
+      <div id="controls"></div>
     </div>
-    <div id="file-picker">
-      <div class="pop-button">
-        <div class="pop-base"></div>
-        <div class="pop-top" id="file-btn">Load Cartridge</div>
+    <div id="file-picker" class="absolute top-6.25 left-2.5 z-20">
+      <div class="group relative w-fit cursor-pointer select-none">
+        <div class="absolute bottom-0 left-0 z-1 size-full bg-red-900 brightness-75"></div>
+        <div
+          id="file-btn"
+          class="relative -top-1.75 z-2 bg-red-900 px-5 py-2.5 text-[16px] text-white transition-[top] duration-1000 ease-spring group-hover:-top-3 group-active:top-0 group-active:duration-100 group-active:ease-in-out"
+        >
+          Load Cartridge
+        </div>
       </div>
 
       <input
         id="file-input"
+        class="hidden"
         type="file"
         accept=".json, .jsonc, .lua"
         multiple
       />
     </div>
+
+    <!--
+      Tailwind classes for the elements that exist in your CSS but not in this
+      file (I'm assuming main.ts creates them). Tailwind scans this comment, so
+      these classes get generated either way.
+
+      h1:
+        my-[0.67em] flex gap-2.5 p-10 text-center text-[24px] font-normal text-white [&>span]:font-bold
+
+      .cart-logo:       text-white
+      .cart-logo-ping:  animate-cart-logo-ping
+      #nogame-container: grid gap-5
+
+      #no-cartridge-warning-bg:
+        absolute top-0 left-0 z-39 h-screen w-screen bg-black/50 backdrop-blur-[5px]
+
+      #no-cartridge-warning:
+        absolute top-1/2 left-1/2 z-40 -translate-x-1/2 -translate-y-1/2 border-b-10 border-stone-900 p-5 before:absolute before:inset-0 before:-z-10 before:bg-stone-800 before:brightness-125
+
+      #no-cartridge-warning button (the ::before is its darker shadow layer):
+        relative size-12.5 rounded-full bg-red-900 active:rotate-90 before:absolute before:inset-0 before:-z-10 before:translate-y-1.25 before:rounded-full before:bg-red-900 before:brightness-75 after:absolute after:top-1/2 after:right-1.25 after:-translate-y-1/2 after:text-[40px] after:text-red-200 after:brightness-90 after:content-['-']
+    -->
   </body>
 </html>
