@@ -39,11 +39,11 @@ export default async function bootstrapGame({
   if (!jsonFiles[0] && ensureSelectedFile) {
     document.body.insertAdjacentHTML(
       "beforeend",
-      `<div id="no-cartridge-warning" class="absolute top-1/2 left-1/2 z-40 -translate-x-1/2 -translate-y-1/2 border-b-10 border-stone-900 p-5 before:absolute before:inset-0 before:-z-10 before:bg-stone-800 before:brightness-125">
-      <h1>
+      `<div id="no-cartridge-warning" class="absolute top-1/2 left-1/2 z-40 -translate-x-1/2 -translate-y-1/2 border-b-10 border-stone-900 p-8 before:absolute before:inset-0 before:-z-10 before:bg-stone-800 before:brightness-125 text-white">
+      <h1 class="flex justify-center gap-8 mb-8 text-2xl">
   No cartridge loaded!
   <svg
-    class="cart-logo"
+  class="text-white animate-cart-logo-ping"
     viewBox="0 0 24 24"
     width="24"
     height="24"
@@ -93,8 +93,8 @@ export default async function bootstrapGame({
     </div>
   </div>
 </div>
-    
-    <div id="no-cartridge-warning-bg" class="absolute top-0 left-0 z-39 h-screen w-screen bg-black/50 backdrop-blur-[5px]"></div>`,
+</div>
+<div id="no-cartridge-warning-bg" class="absolute top-0 left-0 z-39 h-screen w-screen bg-black/50 backdrop-blur-[5px]"></div>`,
     );
 
     document.querySelector("#nogame")?.addEventListener("click", () => {
